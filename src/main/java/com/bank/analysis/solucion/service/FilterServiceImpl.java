@@ -1,6 +1,7 @@
 package com.bank.analysis.solucion.service;
 
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Predicate;
@@ -146,5 +147,43 @@ public class FilterServiceImpl implements FilterService {
         log.debug("Filtro combinado: {} transacciones -> {} resultados", transacciones.size(), resultado.size());
 
         return resultado;
+    }
+
+    /**
+     * {@inheritDoc}
+     * <p>
+     * <b>Implementación del patrón Strategy:</b>
+     * Recibe una lista de {@link FiltroPredicate} y los aplica encadenados
+     * usando {@code Stream.filter()}. Cada filtro se evalúa de forma
+     * independiente: si una transacción no cumple alguno de los filtros,
+     * es descartada.
+     * <p>
+     * Este diseño permite extender el comportamiento del filtrado sin
+     * modificar el código existente (OCP). Para agregar un nuevo criterio,
+     * basta con crear una nueva implementación de {@link FiltroPredicate}.
+     *
+     * @param transacciones lista de transacciones a filtrar
+     * @param filtros       criterios de filtro (vacío = sin filtro)
+     * @return lista filtrada
+     */
+    @Override
+    public List<Transaction> filtrar(List<Transaction> transacciones, List<FiltroPredicate> filtros) {
+        Objects.requireNonNull(transacciones, "La lista no puede ser null");
+        Objects.requireNonNull(filtros, "La lista de filtros no puede ser null");
+
+        if (filtros.isEmpty()) {
+            return new ArrayList<>(transacciones);
+        }
+
+        return transacciones.stream()
+                .filter(t -> {
+                    for (FiltroPredicate filtro : filtros) {
+                        if (!filtro.cumple(t)) {
+                            return false;
+                        }
+                    }
+                    return true;
+                })
+                .collect(Collectors.toList());
     }
 }

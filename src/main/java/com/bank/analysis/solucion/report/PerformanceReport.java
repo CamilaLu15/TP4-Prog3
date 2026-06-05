@@ -7,9 +7,11 @@ import java.util.Random;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
 
 import com.bank.analysis.solucion.model.SearchResult;
 import com.bank.analysis.solucion.model.Transaction;
+import com.bank.analysis.solucion.service.FilterService;
 import com.bank.analysis.solucion.service.SearchService;
 import com.bank.analysis.solucion.service.SortService;
 import com.bank.analysis.solucion.service.SortService.SortResult;
@@ -34,10 +36,11 @@ import com.bank.analysis.solucion.service.SortService.SortResult;
  * <li>Fase de warm-up para la JVM antes de medir</li>
  * </ul>
  * <p>
- * <b>Nota:</b> Este bean se define explícitamente en {@link com.bank.analysis.solucion.config.AppConfig}
- * en lugar de usar {@code @Service}, para demostrar la creación programática
- * de beans con inyección de dependencias.
+ * <b>Nota:</b> Este bean es auto-detectado mediante {@code @Service} por
+ * component scan de Spring Boot. No requiere definición explícita en
+ * {@code AppConfig}.
  */
+@Service
 public class PerformanceReport {
 
     private static final Logger log = LoggerFactory.getLogger(PerformanceReport.class);
@@ -47,17 +50,20 @@ public class PerformanceReport {
 
     private final SearchService searchService;
     private final SortService sortService;
+    private final FilterService filterService;
 
     /**
      * Inyección de dependencias por constructor.
      *
      * @param searchService servicio de búsqueda (lineal + binaria)
      * @param sortService   servicio de ordenamiento (bubble + built-in)
+     * @param filterService servicio de filtrado de transacciones
      */
-    public PerformanceReport(SearchService searchService, SortService sortService) {
+    public PerformanceReport(SearchService searchService, SortService sortService, FilterService filterService) {
         this.searchService = searchService;
         this.sortService = sortService;
-        log.info("PerformanceReport inicializado con SearchService y SortService");
+        this.filterService = filterService;
+        log.info("PerformanceReport inicializado con SearchService, SortService y FilterService");
     }
 
     /**
@@ -166,7 +172,7 @@ public class PerformanceReport {
     private String medirBusquedaLineal(List<Transaction> sublista) {
         long idBuscado = sublista.get(sublista.size() - 1).getId(); // Peor caso: último
         SearchResult result = searchService.buscarLineal(idBuscado, sublista);
-        return formatNanos(result.nanos());
+        return formatNanos(result.tiempoBusquedaNs());
     }
 
     private String medirBusquedaBinaria(List<Transaction> sublista) {
@@ -176,7 +182,7 @@ public class PerformanceReport {
         ordenada.sort(Comparator.comparingLong(Transaction::getId));
         long idBuscado = ordenada.get(ordenada.size() - 1).getId();
         SearchResult result = searchService.buscarBinaria(idBuscado, ordenada);
-        return formatNanos(result.nanos());
+        return formatNanos(result.tiempoBusquedaNs());
     }
 
     private String medirBubbleSort(List<Transaction> sublista) {

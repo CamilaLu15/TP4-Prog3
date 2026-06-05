@@ -10,30 +10,30 @@ package com.bank.analysis.solucion.model;
  * búsqueda, permitiendo a los estudiantes analizar la eficiencia de diferentes
  * algoritmos.
  *
- * @param transaction la transacción encontrada, o {@code null} si no se
- *                    encontró
- * @param nanos       tiempo de ejecución en nanosegundos
- * @param comparisons número de comparaciones realizadas durante la búsqueda
+ * @param transaction           la transacción encontrada, o {@code null} si no se
+ *                              encontró
+ * @param tiempoBusquedaNs      tiempo de ejecución en nanosegundos
+ * @param comparacionesRealizadas número de comparaciones realizadas durante la búsqueda
  */
 public record SearchResult(
         Transaction transaction,
-        long nanos,
-        int comparisons) {
+        long tiempoBusquedaNs,
+        int comparacionesRealizadas) {
 
     /**
      * Constructor canónico con validación.
      *
-     * @param transaction la transacción encontrada (puede ser null)
-     * @param nanos       tiempo en nanosegundos (debe ser >= 0)
-     * @param comparisons número de comparaciones (debe ser >= 0)
-     * @throws IllegalArgumentException si nanos o comparisons son negativos
+     * @param transaction              la transacción encontrada (puede ser null)
+     * @param tiempoBusquedaNs         tiempo en nanosegundos (debe ser >= 0)
+     * @param comparacionesRealizadas  número de comparaciones (debe ser >= 0)
+     * @throws IllegalArgumentException si tiempoBusquedaNs o comparacionesRealizadas son negativos
      */
     public SearchResult {
-        if (nanos < 0) {
-            throw new IllegalArgumentException("nanos no puede ser negativo: " + nanos);
+        if (tiempoBusquedaNs < 0) {
+            throw new IllegalArgumentException("tiempoBusquedaNs no puede ser negativo: " + tiempoBusquedaNs);
         }
-        if (comparisons < 0) {
-            throw new IllegalArgumentException("comparisons no puede ser negativo: " + comparisons);
+        if (comparacionesRealizadas < 0) {
+            throw new IllegalArgumentException("comparacionesRealizadas no puede ser negativo: " + comparacionesRealizadas);
         }
     }
 
@@ -53,7 +53,7 @@ public record SearchResult(
      */
     @Override
     public String toString() {
-        return String.format("SearchResult{encontrada=%s, nanos=%,d, comparaciones=%,d}",
-                encontrada(), nanos, comparisons);
+        return String.format("SearchResult{encontrada=%s, tiempoBusquedaNs=%,d, comparacionesRealizadas=%,d}",
+                encontrada(), tiempoBusquedaNs, comparacionesRealizadas);
     }
 }

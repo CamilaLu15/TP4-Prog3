@@ -128,8 +128,8 @@ public class MainRefactorizado implements CommandLineRunner {
         System.out.println("Búsqueda Lineal:");
         System.out.println("  ID buscado: " + idBuscado);
         System.out.println("  Encontrada: " + resultadoLineal.encontrada());
-        System.out.println("  Comparaciones: " + resultadoLineal.comparisons());
-        System.out.println("  Tiempo: " + PerformanceReport.formatNanos(resultadoLineal.nanos()));
+        System.out.println("  Comparaciones: " + resultadoLineal.comparacionesRealizadas());
+        System.out.println("  Tiempo: " + PerformanceReport.formatNanos(resultadoLineal.tiempoBusquedaNs()));
 
         // Preparar lista ordenada para búsqueda binaria
         List<Transaction> ordenadasPorId = transacciones.stream()
@@ -141,8 +141,8 @@ public class MainRefactorizado implements CommandLineRunner {
         System.out.println("\nBúsqueda Binaria (lista ordenada por ID):");
         System.out.println("  ID buscado: " + idBuscado);
         System.out.println("  Encontrada: " + resultadoBinaria.encontrada());
-        System.out.println("  Comparaciones: " + resultadoBinaria.comparisons());
-        System.out.println("  Tiempo: " + PerformanceReport.formatNanos(resultadoBinaria.nanos()));
+        System.out.println("  Comparaciones: " + resultadoBinaria.comparacionesRealizadas());
+        System.out.println("  Tiempo: " + PerformanceReport.formatNanos(resultadoBinaria.tiempoBusquedaNs()));
     }
 
     /**
