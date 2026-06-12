@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-import java.util.stream.Collectors;
 
 /**
  * <b>⚠ GOD CLASS - CÓDIGO SUCIO INTENCIONAL:</b>
@@ -110,36 +109,61 @@ public class TransactionProcessor {
 
     /**
      * Busca una transacción por ID usando búsqueda lineal (recorrido secuencial).
-     * Los estudiantes deben implementar este método recorriendo la lista no
-     * ordenada.
-     * <p>
      * <b>Complejidad esperada:</b> O(n)
      *
      * @param id el identificador a buscar
      * @return la transacción encontrada, o {@code null} si no existe
      */
-    // TODO: Implementar búsqueda lineal sobre la lista no ordenada.
     // Recorrer transacciones elemento por elemento comparando el id.
     // Retornar null si no se encuentra.
     public Transaction buscarPorId(long id) {
-        // TODO: Implementar
+        for (Transaction t : transacciones) {
+            if (t.id == id) {
+                return t;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Busca por ID usando búsqueda binaria.
+     * Complejidad esperada: O(log n). 
+     * IMPORTANTE: La lista debe estar ordenada por ID antes de llamar a este método.
+     */
+    public Transaction buscarPorIdBinario(List<Transaction> listaOrdenada, long id) {
+        int inicio = 0;
+        int fin = listaOrdenada.size() - 1;
+        while (inicio <= fin) {
+            int medio = inicio + (fin - inicio) / 2;
+            Transaction tMedio = listaOrdenada.get(medio);
+
+            if (tMedio.id == id) {
+                return tMedio;
+            }
+            if (tMedio.id < id) {
+                inicio = medio + 1;
+            } else {
+                fin = medio - 1;
+            }
+        }
         return null;
     }
 
     /**
      * Busca transacciones cuyo monto esté dentro del rango especificado [min, max].
-     * Los estudiantes deben implementar este método.
      *
      * @param montoMin monto mínimo (inclusive)
      * @param montoMax monto máximo (inclusive)
      * @return lista de transacciones cuyo monto está en el rango
      */
-    // TODO: Implementar búsqueda por rango de monto.
-    // Recorrer la lista y agregar las transacciones que cumplan:
-    // mnt >= montoMin && mnt <= montoMax
     public List<Transaction> buscarPorMonto(double montoMin, double montoMax) {
-        // TODO: Implementar
-        return null;
+        List<Transaction> resultado = new ArrayList<>();
+        for (Transaction t : transacciones) {
+            if (t.mnt >= montoMin && t.mnt <= montoMax) {
+                resultado.add(t);
+            }
+        }
+        return resultado;
     }
 
     /**
@@ -166,41 +190,54 @@ public class TransactionProcessor {
 
     /**
      * Ordena la lista de transacciones por monto usando el algoritmo Bubble Sort.
-     * Los estudiantes deben implementar este método.
-     * <p>
      * <b>Complejidad esperada:</b> O(n²)
      *
      * @param ascendente {@code true} para orden ascendente, {@code false} para
      *                   descendente
      */
-    // TODO: Implementar ordenamiento manual con Bubble Sort.
-    // Crear una copia de la lista de transacciones.
-    // Aplicar el algoritmo Bubble Sort comparando los montos (mnt).
-    // Si ascendente es true, ordenar de menor a mayor.
-    // Si ascendente es false, ordenar de mayor a menor.
-    // Retornar la lista ordenada (no modificar la original directamente).
+
     public List<Transaction> ordenarManual(boolean ascendente) {
-        // TODO: Implementar Bubble Sort por monto
-        return null;
+        // Trabajamos sobre una copia para no alterar el estado original
+
+        List<Transaction> copia = new ArrayList<>(transacciones);
+        int n = copia.size();
+        boolean intercambiado;
+        for (int i = 0; i < n - 1; i++) {
+            intercambiado = false;
+            for (int j = 0; j < n - i - 1; j++) {
+                double montoActual = copia.get(j).mnt;
+                double montoSiguiente = copia.get(j + 1).mnt;
+
+                // Condición de intercambio dependiendo si es ascendente o descendente
+                boolean debeIntercambiar = ascendente ? (montoActual > montoSiguiente) : (montoActual < montoSiguiente);
+
+                if (debeIntercambiar) {
+                    Transaction temp = copia.get(j);
+                    copia.set(j, copia.get(j + 1));
+                    copia.set(j + 1, temp);
+                    intercambiado = true;
+                }
+            }
+            // Optimización: si no hubo intercambios, la lista ya está ordenada
+            if (!intercambiado) break;
+        }
+        return copia;
     }
 
     /**
      * Ordena la lista de transacciones por monto usando el método
-     * {@link List#sort(Comparator)}.
-     * Los estudiantes deben implementar este método.
-     *
-     * @param ascendente {@code true} para orden ascendente, {@code false} para
-     *                   descendente
-     * @return nueva lista ordenada
      */
-    // TODO: Implementar ordenamiento con List.sort() y Comparator.
-    // Crear una copia de la lista de transacciones.
-    // Usar Comparator.comparingDouble(t -> t.mnt) para comparar por monto.
-    // Si ascendente es false, usar .reversed() en el comparador.
-    // Llamar a list.sort(comparator) y retornar la lista.
+
     public List<Transaction> ordenarBuiltIn(boolean ascendente) {
-        // TODO: Implementar ordenamiento con sort() incorporado
-        return null;
+        List<Transaction> copia = new ArrayList<>(transacciones);
+        
+        Comparator<Transaction> comparador = Comparator.comparingDouble(t -> t.mnt);
+        if (!ascendente) {
+            comparador = comparador.reversed();
+        }
+        
+        copia.sort(comparador);
+        return copia;
     }
 
     /**
