@@ -79,4 +79,22 @@ public interface FilterService {
             Double montoMax,
             LocalDate fechaDesde,
             LocalDate fechaHasta);
+
+    /**
+     * Aplica una lista de filtros encadenados usando el patrón Strategy.
+     * <p>
+     * <b>Diseño OCP:</b> Cada filtro es una implementación independiente de
+     * {@link FiltroPredicate}. Agregar un nuevo criterio de filtrado implica
+     * crear una nueva clase que implemente {@code FiltroPredicate}, sin
+     * modificar este método ni las clases existentes.
+     * <p>
+     * <b>Complejidad:</b> O(n × f) donde n es el tamaño de la lista y f es
+     * la cantidad de filtros. Cada transacción se evalúa contra todos los
+     * filtros.
+     *
+     * @param transacciones lista de transacciones a filtrar
+     * @param filtros       lista de criterios de filtro a aplicar (todos deben cumplirse)
+     * @return lista de transacciones que cumplen TODOS los filtros
+     */
+    List<Transaction> filtrar(List<Transaction> transacciones, List<FiltroPredicate> filtros);
 }
